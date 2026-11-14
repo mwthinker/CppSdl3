@@ -113,8 +113,8 @@ namespace sdl {
 		std::string title_;
 		int width_ = DefaultWidth;
 		int height_ = DefaultHeight;
-		int x_ = SDL_WINDOWPOS_UNDEFINED;
-		int y_ = SDL_WINDOWPOS_UNDEFINED;
+		int initialX_ = SDL_WINDOWPOS_UNDEFINED;
+		int initialY_ = SDL_WINDOWPOS_UNDEFINED;
 		
 		bool showDemoWindow_ = false;
 		bool showColorWindow_ = false;

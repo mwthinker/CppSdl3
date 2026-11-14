@@ -144,18 +144,28 @@ namespace sdl {
 		}
 
 		spdlog::info("[sdl::Window] Init loop");
-		window_ = SDL_CreateWindow(
-			title_.c_str(),
-			width_,	height_,
-			flags_
-		);
+		const SDL_PropertiesID windowProperties = SDL_CreateProperties();
+		const bool propertiesSet =
+			SDL_SetStringProperty(windowProperties, SDL_PROP_WINDOW_CREATE_TITLE_STRING, title_.c_str()) &&
+			SDL_SetNumberProperty(windowProperties, SDL_PROP_WINDOW_CREATE_WIDTH_NUMBER, width_) &&
+			SDL_SetNumberProperty(windowProperties, SDL_PROP_WINDOW_CREATE_HEIGHT_NUMBER, height_) &&
+			SDL_SetNumberProperty(windowProperties, SDL_PROP_WINDOW_CREATE_X_NUMBER, initialX_) &&
+			SDL_SetNumberProperty(windowProperties, SDL_PROP_WINDOW_CREATE_Y_NUMBER, initialY_) &&
+			SDL_SetNumberProperty(windowProperties, SDL_PROP_WINDOW_CREATE_FLAGS_NUMBER, flags_);
+		if (!propertiesSet) {
+			SDL_DestroyProperties(windowProperties);
+			throw sdl::SdlException{"[sdl::Window] Failed to configure window"};
+		}
+
+		window_ = SDL_CreateWindowWithProperties(windowProperties);
+		SDL_DestroyProperties(windowProperties);
 		if (window_ == nullptr) {
 			throw sdl::SdlException{"[sdl::Window] Failed to create window"};
 		} else {
 			spdlog::info("[sdl::Window] Windows {} created: \n\t(x, y) = ({}, {}) \n\t(w, h) = ({}, {}) \n\tflags = {}",
 				title_, 
-				x_ == SDL_WINDOWPOS_UNDEFINED? -1 : x_,
-				y_ == SDL_WINDOWPOS_UNDEFINED ? -1 : y_,
+				initialX_ == SDL_WINDOWPOS_UNDEFINED ? -1 : initialX_,
+				initialY_ == SDL_WINDOWPOS_UNDEFINED ? -1 : initialY_,
 				width_,
 				height_,
 				flags_
@@ -301,8 +311,8 @@ namespace sdl {
 			SDL_SetWindowPosition(window_, x, y);
 			spdlog::info("[sdl::Window] Reposition window: (x, y) = ({}, {})", x == SDL_WINDOWPOS_UNDEFINED ? -1 : x, y == SDL_WINDOWPOS_UNDEFINED ? -1 : y);
 		} else {
-			x_ = x;
-			y_ = y;
+			initialX_ = x;
+			initialY_ = y;
 		}
 	}
 	void Window::setIcon(const std::string& iconPath) {
